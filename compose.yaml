@@ -1,0 +1,23 @@
+# Local development database.
+# Start: docker compose up -d   |   Stop: docker compose down   |   Reset data: docker compose down -v
+services:
+  postgres:
+    image: postgres:17
+    container_name: inventory-postgres
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+    ports:
+      # Host port 5433 avoids clashing with a PostgreSQL already running on 5432.
+      - "5433:5432"
+    volumes:
+      - inventory-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  inventory-postgres-data:

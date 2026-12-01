@@ -1,5 +1,7 @@
 # inventory-orders-api
 
+[![CI](https://github.com/danielmontero1393/inventory-orders-api/actions/workflows/ci.yml/badge.svg)](https://github.com/danielmontero1393/inventory-orders-api/actions/workflows/ci.yml)
+
 REST API for inventory and order management, built with Spring Boot and PostgreSQL.
 
 ## Status
@@ -11,12 +13,18 @@ REST API for inventory and order management, built with Spring Boot and PostgreS
 | 3 | CRUD endpoints, validation, error handling | 📋 Planned |
 | 4 | JWT authentication and roles | 📋 Planned |
 | 5 | Unit and integration tests | 📋 Planned |
-| 6 | OpenAPI docs, Dockerfile, CI | 📋 Planned |
+| 6 | OpenAPI docs and Dockerfile | 📋 Planned |
 | 7 | Deployment | 📋 Planned |
+
+## Automation
+
+- **CI:** GitHub Actions builds the project and runs the tests on every pull request.
+- **Dependabot:** weekly pull requests for dependency updates.
+- **Pull request template:** every PR starts with the same sections.
 
 ## Tech stack
 
-Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL 17, Flyway, Testcontainers, Maven, Docker Compose.
+Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL 17, Flyway, Testcontainers, Maven, Docker Compose, GitHub Actions.
 
 ## Run locally
 

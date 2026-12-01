@@ -1,3 +1,17 @@
 spring:
   application:
     name: inventory-orders-api
+
+  # Connection settings come from environment variables in real deployments.
+  # The defaults match the local database defined in compose.yaml.
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/inventory}
+    username: ${DB_USERNAME:inventory}
+    password: ${DB_PASSWORD:inventory}
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks that entities match it.
+      ddl-auto: validate
+    # Keep database access inside the service layer, not during JSON rendering.
+    open-in-view: false

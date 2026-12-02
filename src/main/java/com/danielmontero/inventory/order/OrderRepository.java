@@ -1,13 +1,21 @@
 package com.danielmontero.inventory.order;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
-	List<Order> findByCustomerId(Long customerId);
+	// @EntityGraph loads each order's customer in the same query, avoiding one extra query per order (N+1).
+	@Override
+	@EntityGraph(attributePaths = "customer")
+	Page<Order> findAll(Pageable pageable);
 
-	List<Order> findByStatus(OrderStatus status);
+	@EntityGraph(attributePaths = "customer")
+	Page<Order> findByStatus(OrderStatus status, Pageable pageable);
+
+	@EntityGraph(attributePaths = "customer")
+	Page<Order> findByCustomerId(Long customerId, Pageable pageable);
 
 }

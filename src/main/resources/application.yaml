@@ -15,3 +15,9 @@ spring:
       ddl-auto: validate
     # Keep database access inside the service layer, not during JSON rendering.
     open-in-view: false
+
+# API documentation: Swagger UI at /swagger-ui.html, OpenAPI spec at /v3/api-docs
+springdoc:
+  swagger-ui:
+    tags-sorter: alpha
+    operations-sorter: alpha

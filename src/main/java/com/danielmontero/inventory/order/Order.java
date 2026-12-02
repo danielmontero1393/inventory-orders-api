@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.danielmontero.inventory.common.ConflictException;
 import com.danielmontero.inventory.customer.Customer;
 import com.danielmontero.inventory.product.Product;
 
@@ -86,8 +87,15 @@ public class Order {
 		return status;
 	}
 
-	public void setStatus(OrderStatus status) {
-		this.status = status;
+	/**
+	 * Moves the order to a new status, rejecting moves the business does not allow.
+	 */
+	public void changeStatus(OrderStatus target) {
+		if (!this.status.canTransitionTo(target)) {
+			throw new ConflictException(
+					"Order %d cannot change from %s to %s".formatted(this.id, this.status, target));
+		}
+		this.status = target;
 	}
 
 	public BigDecimal getTotalAmount() {

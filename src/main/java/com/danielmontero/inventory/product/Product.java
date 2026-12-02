@@ -69,6 +69,20 @@ public class Product {
 		this.updatedAt = Instant.now();
 	}
 
+	/**
+	 * Removes units from stock. Fails if there are not enough, so stock can never go negative.
+	 */
+	public void decreaseStock(int quantity) {
+		if (quantity > this.stockQuantity) {
+			throw new InsufficientStockException(this.sku, quantity, this.stockQuantity);
+		}
+		this.stockQuantity -= quantity;
+	}
+
+	public void increaseStock(int quantity) {
+		this.stockQuantity += quantity;
+	}
+
 	public Long getId() {
 		return id;
 	}

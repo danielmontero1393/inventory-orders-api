@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: compile and package the application ----
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:24-jdk AS build
 WORKDIR /workspace
 
 # Copy only what Maven needs to resolve dependencies first.
@@ -19,7 +19,7 @@ RUN cp target/*.jar application.jar && java -Djarmode=tools -jar application.jar
 
 # ---- Stage 2: the image that actually runs ----
 # Only a Java runtime: no compiler, no Maven, no source code.
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 LABEL org.opencontainers.image.title="inventory-orders-api" \
       org.opencontainers.image.source="https://github.com/danielmontero1393/inventory-orders-api" \
       org.opencontainers.image.licenses="MIT"

@@ -1,25 +1,26 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: compile and package the application ----
-FROM eclipse-temurin:21-jdk AS build
+# The official Maven image already contains Maven and a JDK, so the build downloads only the dependencies.
+# "noble" pins the operating system to Ubuntu 24.04 LTS, so a new Ubuntu release cannot change the build.
+FROM maven:3.10-eclipse-temurin-21-noble AS build
 WORKDIR /workspace
 
-# Copy only what Maven needs to resolve dependencies first.
+# Copy only pom.xml first and resolve dependencies.
 # Docker caches this layer, so dependencies are downloaded again only when pom.xml changes.
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
-RUN ./mvnw -B -q dependency:go-offline
+COPY pom.xml ./
+RUN mvn -B -q dependency:go-offline
 
 # Tests run in CI, where Docker is available for Testcontainers; here we only package.
 COPY src/ src/
-RUN ./mvnw -B -q package -DskipTests
+RUN mvn -B -q package -DskipTests
 
 # Split the jar into layers ordered from least to most frequently changed.
 RUN cp target/*.jar application.jar && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
 # ---- Stage 2: the image that actually runs ----
 # Only a Java runtime: no compiler, no Maven, no source code.
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre-noble
 LABEL org.opencontainers.image.title="inventory-orders-api" \
       org.opencontainers.image.source="https://github.com/danielmontero1393/inventory-orders-api" \
       org.opencontainers.image.licenses="MIT"

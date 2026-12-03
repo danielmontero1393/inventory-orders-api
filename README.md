@@ -13,18 +13,19 @@ REST API for inventory and order management, built with Spring Boot and PostgreS
 | 3 | CRUD endpoints, validation, error handling, OpenAPI docs | ✅ Done |
 | 4 | JWT authentication and roles | ✅ Done |
 | 5 | Unit and integration tests | 📋 Planned |
-| 6 | Dockerfile | 📋 Planned |
+| 6 | Docker image | ✅ Done |
 | 7 | Deployment | 📋 Planned |
 
 ## Automation
 
 - **CI:** GitHub Actions builds the project and runs the tests on every pull request.
-- **Dependabot:** weekly pull requests for dependency updates.
+- **Docker check:** CI also builds the image, starts it with its database, and runs a smoke test against it.
+- **Dependabot:** weekly pull requests for Maven, GitHub Actions, and Docker base image updates.
 - **Pull request template:** every PR starts with the same sections.
 
 ## Tech stack
 
-Java 21, Spring Boot 4, Spring Data JPA, Spring Security, PostgreSQL 17, Flyway, springdoc-openapi, Testcontainers, Maven, Docker Compose, GitHub Actions.
+Java 21, Spring Boot 4, Spring Data JPA, Spring Security, PostgreSQL 17, Flyway, springdoc-openapi, Testcontainers, Maven, Docker, Docker Compose, GitHub Actions.
 
 ## Run locally
 
@@ -47,6 +48,22 @@ Check that it is running: <http://localhost:8080/actuator/health>
 Interactive API documentation (Swagger UI): <http://localhost:8080/swagger-ui.html>
 
 Flyway creates the schema and loads sample data on first start.
+
+## Run with Docker
+
+Requirements: Docker only. No Java or Maven needed.
+
+```bash
+export ADMIN_EMAIL=admin@example.com
+export ADMIN_PASSWORD='choose-a-long-password'
+
+docker compose --profile full up -d --build   # build the image and start the API with its database
+docker compose --profile full down            # stop (add -v to delete the data)
+```
+
+The API is then available at <http://localhost:8080/swagger-ui.html>.
+
+The image is built in two stages, so the final image contains only a Java runtime and the application. It runs as an unprivileged user and reports its health to Docker.
 
 ## Authentication
 

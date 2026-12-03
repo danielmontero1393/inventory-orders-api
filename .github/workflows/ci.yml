@@ -32,3 +32,40 @@ jobs:
       # Compiles, then runs the tests. Testcontainers uses the Docker already installed on the runner.
       - name: Build and test
         run: ./mvnw -B verify
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    env:
+      # Throwaway credentials for this job only. The containers are destroyed when it ends.
+      ADMIN_EMAIL: ci-admin@example.com
+      ADMIN_PASSWORD: ci-only-password-123
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Builds the image from the Dockerfile and waits until the API container reports healthy.
+      - name: Build the image and start the API with its database
+        run: docker compose --profile full up -d --build --wait --wait-timeout 240
+
+      # Proves the packaged application really works: it signs in and reads data through HTTP.
+      - name: Smoke test
+        # "shell: bash" makes the step fail if any command in a pipeline fails, not only the last one.
+        shell: bash
+        run: |
+          curl -fsS http://localhost:8080/actuator/health
+          TOKEN=$(curl -fsS -X POST http://localhost:8080/api/v1/auth/login \
+            -H "Content-Type: application/json" \
+            -d "{\"email\": \"$ADMIN_EMAIL\", \"password\": \"$ADMIN_PASSWORD\"}" | jq -r .accessToken)
+          test -n "$TOKEN" && test "$TOKEN" != "null"
+          curl -fsS -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/products | jq -e '.totalElements >= 5'
+          # The application must not run as root inside the container.
+          test "$(docker compose --profile full exec -T api id -u)" != "0"
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker compose --profile full logs
+
+      - name: Stop the containers
+        if: always()
+        run: docker compose --profile full down -v

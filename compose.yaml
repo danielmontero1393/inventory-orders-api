@@ -1,5 +1,8 @@
-# Local development database.
-# Start: docker compose up -d   |   Stop: docker compose down   |   Reset data: docker compose down -v
+# Database only (for development with ./mvnw spring-boot:run):
+#   docker compose up -d
+# Database and API together, built from the Dockerfile:
+#   docker compose --profile full up -d --build
+# Stop: docker compose --profile full down   |   Also delete the data: add -v
 services:
   postgres:
     image: postgres:17
@@ -18,6 +21,27 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    # Only started with "--profile full", so it never competes for port 8080 during development.
+    profiles: ["full"]
+    build: .
+    image: inventory-orders-api:local
+    container_name: inventory-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Inside the Docker network the database is reached by its service name and internal port.
+      DB_URL: jdbc:postgresql://postgres:5432/inventory
+      DB_USERNAME: inventory
+      DB_PASSWORD: inventory
+      # Taken from your shell or from a .env file next to this one. All three are optional.
+      JWT_SECRET: ${JWT_SECRET:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      - "8080:8080"
 
 volumes:
   inventory-postgres-data:

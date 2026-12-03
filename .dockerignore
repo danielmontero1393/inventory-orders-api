@@ -1,0 +1,16 @@
+# Files Docker does not need to build the image. Keeping them out makes builds faster
+# and avoids copying local or sensitive files into an image by accident.
+.git
+.github
+.idea
+.vscode
+*.iml
+.DS_Store
+target
+HELP.md
+README.md
+LICENSE
+compose.yaml
+Dockerfile
+.dockerignore
+.env

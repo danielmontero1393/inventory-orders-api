@@ -62,6 +62,13 @@ class ProductApiTests extends ApiTestSupport {
 	}
 
 	@Test
+	void capsThePageSize() throws Exception {
+		mvc.perform(get("/api/v1/products").param("size", "100000"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.size").value(100));
+	}
+
+	@Test
 	void rejectsAnInvalidProduct() throws Exception {
 		postJson("/api/v1/products", """
 				{"sku": "", "name": "No price", "price": -1, "stockQuantity": 5}

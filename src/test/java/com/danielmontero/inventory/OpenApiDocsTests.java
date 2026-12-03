@@ -10,7 +10,7 @@ class OpenApiDocsTests extends ApiTestSupport {
 
 	@Test
 	void servesTheOpenApiSpecification() throws Exception {
-		mvc.perform(get("/v3/api-docs"))
+		anonymous.perform(get("/v3/api-docs"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.info.title").value("Inventory & Orders API"))
 			.andExpect(jsonPath("$.paths['/api/v1/products']").exists())
@@ -19,7 +19,7 @@ class OpenApiDocsTests extends ApiTestSupport {
 
 	@Test
 	void servesSwaggerUi() throws Exception {
-		mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+		anonymous.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
 	}
 
 }

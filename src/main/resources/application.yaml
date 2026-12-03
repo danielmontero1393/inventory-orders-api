@@ -9,12 +9,31 @@ spring:
     username: ${DB_USERNAME:inventory}
     password: ${DB_PASSWORD:inventory}
 
+  data:
+    web:
+      pageable:
+        # Upper limit for ?size=, so one request cannot ask for the whole table.
+        max-page-size: 100
+
   jpa:
     hibernate:
       # Flyway owns the schema. Hibernate only checks that entities match it.
       ddl-auto: validate
     # Keep database access inside the service layer, not during JSON rendering.
     open-in-view: false
+
+app:
+  security:
+    jwt:
+      # Base64-encoded key of at least 32 bytes. Generate one with: openssl rand -base64 32
+      # If empty, a random key is created at startup and tokens stop working after a restart.
+      secret: ${JWT_SECRET:}
+      issuer: inventory-orders-api
+      access-token-ttl: 30m
+    admin:
+      # Optional: creates the first ADMIN account at startup if it does not exist yet.
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
 
 # API documentation: Swagger UI at /swagger-ui.html, OpenAPI spec at /v3/api-docs
 springdoc:

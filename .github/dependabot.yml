@@ -26,3 +26,7 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore
+    ignore:
+      # The project targets Java 21; ignore major runtime jumps such as 21-jre -> 24-jre.
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]

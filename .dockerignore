@@ -7,6 +7,9 @@
 *.iml
 .DS_Store
 target
+.mvn
+mvnw
+mvnw.cmd
 HELP.md
 README.md
 LICENSE

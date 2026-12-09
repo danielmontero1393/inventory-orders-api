@@ -3,7 +3,7 @@
 # ---- Stage 1: compile and package the application ----
 # The official Maven image already contains Maven and a JDK, so the build downloads only the dependencies.
 # "noble" pins the operating system to Ubuntu 24.04 LTS, so a new Ubuntu release cannot change the build.
-FROM maven:3.10-eclipse-temurin-21-noble AS build
+FROM maven:3-eclipse-temurin-26-noble AS build
 WORKDIR /workspace
 
 # Copy only pom.xml first and resolve dependencies.
